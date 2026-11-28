@@ -16,7 +16,7 @@ namespace
     // ==================================================
     //
     // Real-time trigger scanning. Target: Core 1, priority
-    // 23 (di atas MIDI priority 8 di Core 1). Dipindah ke
+    // 23. Dipindah ke
     // Core 1 supaya ADC scan TIDAK ter-preempt AudioTask
     // (Core 0 / priority 24). Value dijaga < 25 sesuai
     // batas FreeRTOS environment ini.
@@ -853,8 +853,6 @@ void triggerInit()
         pad.releaseTime = 0;
 
         pad.velocity = 0;
-
-        pad.hitReady = false;
     }
 }
 
@@ -1005,9 +1003,6 @@ void updatePad(
                 pad.peak =
                     pad.currentValue;
 
-                pad.hitReady =
-                    false;
-
                 pad.state =
                     TRIGGER_WAIT_PEAK;
 
@@ -1100,9 +1095,6 @@ void updatePad(
                     calculateVelocity(
                         (uint16_t)sensPeak
                     );
-
-                pad.hitReady =
-                    true;
 
 #if DEBUG_TRIGGER
 
@@ -1220,9 +1212,6 @@ void updatePad(
                     calculateVelocity(
                         (uint16_t)sensPeak
                     );
-
-                pad.hitReady =
-                    true;
 
 #if DEBUG_TRIGGER
 
@@ -1396,9 +1385,6 @@ void updatePad(
                     pad.peak =
                         pad.currentValue;
 
-                    pad.hitReady =
-                        false;
-
                     pad.state =
                         TRIGGER_WAIT_PEAK;
 
@@ -1531,7 +1517,7 @@ void triggerTaskStart()
     // ter-stretch (scanMax ~2.1 ms) & pass melebar ~3 ms karena
     // selalu dipreempt AudioTask sekore. Di Core 1 cadence ADC
     // mandiri & lebih cepat (lepas dari beban mixing audio).
-    // Priority tetap 23 (di atas MIDI prio 8), < 25 sesuai batas
+    // Priority tetap 23, < 25 sesuai batas
     // FreeRTOS environment ini.
 
     const BaseType_t created = xTaskCreatePinnedToCore(

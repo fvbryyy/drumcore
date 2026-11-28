@@ -31,7 +31,6 @@ enum PadType : uint8_t
 struct PadConfig
 {
     uint8_t pin;
-    uint8_t midiNote;
 
     // Trigger threshold & release (histeresis)
     uint16_t threshold;
@@ -75,15 +74,6 @@ struct Pad
     uint32_t lastTriggerTime = 0; // timestamp hit terakhir (untuk mask check)
 
     volatile uint8_t velocity = 0;
-
-    // volatile = handoff lock-free lintas core: trigger
-    // menulis velocity lalu set hitReady=true; MIDI task
-    // membaca hitReady lalu velocity. Urutan tulis ini
-    // yang membuat handoff aman tanpa lock.
-
-    volatile bool hitReady = false;
-    volatile bool noteOn = false;
-    volatile bool noteOffReady = false;
 };
 
 extern Pad pads[PAD_COUNT];
@@ -95,7 +85,7 @@ extern Pad pads[PAD_COUNT];
 // Satu sumber konfigurasi pad (read-only saat runtime).
 // padInit() copy ke pads[i].config untuk konsumsi
 // real-time engine. Default dari tabel config.h
-// (PAD_PINS / PAD_MIDI_NOTES / PAD_MASK_MS).
+// (PAD_PINS / PAD_MASK_MS).
 
 extern PadConfig padConfigs[PAD_COUNT];
 

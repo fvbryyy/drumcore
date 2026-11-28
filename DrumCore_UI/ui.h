@@ -27,9 +27,8 @@ enum class UIState : uint8_t
     KIT_RENAME,  // name editor (encoder char cycler + caret)
     KIT_ACTION,  // kit transaction progress animation (LOAD/SAVE/CREATE/DELETE/RENAME)
     PAD,         // pad browser (PAD 01 .. PAD 12)
-    PAD_EDIT,    // per-pad groups (SOUND / MAPPING / TRIGGER / BACK)
+    PAD_EDIT,    // per-pad groups (SOUND / TRIGGER / BACK)
     PAD_SOUND,   // SOUND browser: daftar suara kit aktif (G9)
-    PAD_MAPPING, // MIDI NOTE / BACK
     PAD_TRIGGER, // THRESHOLD / RELEASE / PEAK TIME / RELEASE STABLE / MASK / BACK
     PAD_VALUE    // editor numerik satu field pad (G9: GET -> edit -> SET -> GET)
 

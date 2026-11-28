@@ -37,7 +37,6 @@ void padInit()
         PadConfig &c = padConfigs[i];
 
         c.pin          = PAD_PINS[i];
-        c.midiNote     = PAD_MIDI_NOTES[i];
 
         // Responsiveness: threshold lebih rendah (350 -> 300)
         // agar pukulan pelan lebih gampang terdeteksi.
@@ -87,9 +86,5 @@ void padInit()
         pad.lastTriggerTime = 0;
 
         pad.velocity       = 0;
-
-        pad.hitReady       = false;
-        pad.noteOn         = false;
-        pad.noteOffReady   = false;
     }
 }

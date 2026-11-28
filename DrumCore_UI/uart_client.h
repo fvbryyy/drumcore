@@ -46,20 +46,19 @@ enum UartStatus : uint8_t
 };
 
 // ID field pad (CMD_PAD_SET / CMD_PAD_GET) — SALINAN PROTOKOL, wajib sinkron
-// dengan DrumCore/config.h (FIELD_MIDI_NOTE..FIELD_COUNT). Ini HANYA id
+// dengan DrumCore/config.h (FIELD_THRESHOLD..FIELD_COUNT). Ini HANYA id
 // protokol; batas NILAI ada di config.h + logika editor ui.cpp.
-constexpr uint8_t FIELD_MIDI_NOTE        = 0;
-constexpr uint8_t FIELD_THRESHOLD        = 1;
-constexpr uint8_t FIELD_RELEASE_THRESH   = 2;
-constexpr uint8_t FIELD_PEAK_TIME        = 3;
-constexpr uint8_t FIELD_RELEASE_STABLE   = 4;
-constexpr uint8_t FIELD_MASK_BASE_MS     = 5;
-constexpr uint8_t FIELD_SENSITIVITY      = 6;
-constexpr uint8_t FIELD_CURVE            = 7;
-constexpr uint8_t FIELD_PAD_TYPE         = 8;
-constexpr uint8_t FIELD_SAMPLE_ID        = 9;
-constexpr uint8_t FIELD_CHOKE_GROUP      = 10;
-constexpr uint8_t FIELD_COUNT            = 11;
+constexpr uint8_t FIELD_THRESHOLD        = 0;
+constexpr uint8_t FIELD_RELEASE_THRESH   = 1;
+constexpr uint8_t FIELD_PEAK_TIME        = 2;
+constexpr uint8_t FIELD_RELEASE_STABLE   = 3;
+constexpr uint8_t FIELD_MASK_BASE_MS     = 4;
+constexpr uint8_t FIELD_SENSITIVITY      = 5;
+constexpr uint8_t FIELD_CURVE            = 6;
+constexpr uint8_t FIELD_PAD_TYPE         = 7;
+constexpr uint8_t FIELD_SAMPLE_ID        = 8;
+constexpr uint8_t FIELD_CHOKE_GROUP      = 9;
+constexpr uint8_t FIELD_COUNT            = 10;
 
 struct UartResponse
 {

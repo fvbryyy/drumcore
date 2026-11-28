@@ -111,21 +111,20 @@ constexpr uint8_t STATUS_NAME_EXISTS     = 0x07;
 constexpr uint8_t STATUS_NO_SPACE        = 0x08;
 
 // ---- Pad field IDs (CMD_PAD_SET / CMD_PAD_GET) ----
-// SUMBER KEBENARAN: config.h (FIELD_MIDI_NOTE..FIELD_COUNT,
+// SUMBER KEBENARAN: config.h (FIELD_THRESHOLD..FIELD_COUNT,
 // PAD_FIELD_MIN/MAX). Jangan definisi ulang di sini.
 // Documented set (salinan klien Wemos: DrumCore_UI/uart_client.h):
-//   FIELD_MIDI_NOTE    = 0
-//   FIELD_THRESHOLD    = 1
-//   FIELD_RELEASE_THRESH = 2
-//   FIELD_PEAK_TIME    = 3
-//   FIELD_RELEASE_STABLE = 4
-//   FIELD_MASK_BASE_MS = 5
-//   FIELD_SENSITIVITY  = 6
-//   FIELD_CURVE        = 7
-//   FIELD_PAD_TYPE     = 8
-//   FIELD_SAMPLE_ID    = 9
-//   FIELD_CHOKE_GROUP  = 10
-//   FIELD_COUNT        = 11
+//   FIELD_THRESHOLD    = 0
+//   FIELD_RELEASE_THRESH = 1
+//   FIELD_PEAK_TIME    = 2
+//   FIELD_RELEASE_STABLE = 3
+//   FIELD_MASK_BASE_MS = 4
+//   FIELD_SENSITIVITY  = 5
+//   FIELD_CURVE        = 6
+//   FIELD_PAD_TYPE     = 7
+//   FIELD_SAMPLE_ID    = 8
+//   FIELD_CHOKE_GROUP  = 9
+//   FIELD_COUNT        = 10
 
 // ======================================================
 // Public API

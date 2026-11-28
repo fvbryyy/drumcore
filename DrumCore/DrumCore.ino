@@ -9,7 +9,6 @@
 #include "hardware.h"
 #include "pad.h"
 #include "trigger.h"
-#include "midi.h"
 #include "audio.h"
 #include "velocity.h"
 #include "sdcard.h"
@@ -34,7 +33,6 @@ void setup()
     hardwareInit();
     padInit();
     triggerInit();
-    midiInit();
     sdInit();
 
     // Velocity LUT: build sekali di init (zero-float setelahnya),
@@ -124,16 +122,14 @@ void setup()
     adcCalibrationInit();
 #endif
 
-    // Phase 1: audio engine + trigger + MIDI berjalan di FreeRTOS
+    // Phase 1: audio engine + trigger berjalan di FreeRTOS
     // task (bukan superloop):
     //   AudioTask   Core 0 / priority 24
     //   TriggerTask Core 1 / priority 23
-    //   MidiTask    Core 1 / priority 8
     //   UartTask    Core 1 / priority  5  (control plane)
 
     audioTaskStart();
     triggerTaskStart();
-    midiTaskStart();
     uartTaskStart();
 
     delay(500);
@@ -173,8 +169,8 @@ void diagPrintADC()
 
 void loop()
 {
-    // Phase 1: loop() TIDAK lagi memproses drum. Trigger scanning,
-    // audio mixing, dan MIDI berjalan di FreeRTOS task. loop() hanya
+    // Phase 1: loop() TIDAK lagi memproses drum. Trigger scanning
+    // dan audio mixing berjalan di FreeRTOS task. loop() hanya
     // menjalankan diagnostic non-real-time (Core 1) — tidak boleh ada
     // blocking operation yang mengganggu task real-time di Core 0.
 

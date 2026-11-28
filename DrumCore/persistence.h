@@ -16,7 +16,7 @@
 //
 // PRINSIP:
 //   - NVS TIDAK pernah di akses di realtime path
-//     (TriggerTask/AudioTask/MidiTask). Semua pemanggilan
+//     (TriggerTask/AudioTask). Semua pemanggilan
 //     dilakukan di saat init / saat user menyimpan.
 //   - TIDAK ada write tiap hit. Save hanya via fungsi
 //     eksplisit persistenceSave*().

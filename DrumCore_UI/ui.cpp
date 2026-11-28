@@ -584,7 +584,6 @@ struct PadValueField
 
 static const PadValueField PAD_VALUE_FIELDS[] =
 {
-    { FIELD_MIDI_NOTE,        "MIDI NOTE",        0,    127 },
     { FIELD_THRESHOLD,        "THRESHOLD",      100,   4095 },
     { FIELD_RELEASE_THRESH,   "RELEASE",         50,   4094 },
     { FIELD_PEAK_TIME,        "PEAK TIME",      200,  10000 },
@@ -696,7 +695,6 @@ static void enterKitRename();
 static void enterKitAction(KitAction action, uint8_t kit);
 static void enterPadSelect();
 static void enterPadEdit();
-static void enterPadMapping();
 static void enterPadTrigger();
 static void enterPadSound();
 static void enterPadValue(uint8_t fieldIdx);
@@ -1922,11 +1920,7 @@ static void handlePadEdit()
         {
             enterPadSound();
         }
-        else if (idx == 1) // MAPPING
-        {
-            enterPadMapping();
-        }
-        else if (idx == 2) // TRIGGER
+        else if (idx == 1) // TRIGGER
         {
             enterPadTrigger();
         }
@@ -1941,22 +1935,7 @@ static void handlePadEdit()
     }
 }
 
-// ----- PAD SUB-LISTS (MAPPING / TRIGGER parameter groups) -----
-
-static void enterPadMapping()
-{
-    uiState = UIState::PAD_MAPPING;
-
-    menuSubListReset(MENU_LIST_PAD_MAPPING);
-    padIdleMs = millis();
-
-    encoderFlush();
-
-    screenShowPadSubList(
-        menuGetPadIndex(),
-        MENU_LIST_PAD_MAPPING,
-        menuSubListGetIndex(MENU_LIST_PAD_MAPPING));
-}
+// ----- PAD SUB-LIST (TRIGGER parameter group) -----
 
 static void enterPadTrigger()
 {
@@ -2012,18 +1991,10 @@ static void handlePadSubList(uint8_t listId)
             return;
         }
 
-        if (listId == MENU_LIST_PAD_MAPPING)
+        if (listId == MENU_LIST_PAD_TRIGGER)
         {
-            // MIDI NOTE satu-satunya item fungsional.
-            if (idx == 0)
-            {
-                enterPadValue(0);
-            }
-        }
-        else if (listId == MENU_LIST_PAD_TRIGGER)
-        {
-            // TRIGGER list meniru slot TRIGGER_FIELD_IDX di PAD_VALUE_FIELDS[1..5] secara berurutan.
-            static const uint8_t TRIGGER_FIELD_IDX[] = { 1, 2, 3, 4, 5 };
+            // TRIGGER list meniru slot TRIGGER_FIELD_IDX di PAD_VALUE_FIELDS[0..4] secara berurutan.
+            static const uint8_t TRIGGER_FIELD_IDX[] = { 0, 1, 2, 3, 4 };
 
             if (idx < sizeof(TRIGGER_FIELD_IDX) / sizeof(TRIGGER_FIELD_IDX[0]))
             {
@@ -2337,14 +2308,7 @@ static void showPadValueResult()
 
 static void enterPadValueReturn()
 {
-    if (PAD_VALUE_FIELDS[padValueFieldIdx].fieldId == FIELD_MIDI_NOTE)
-    {
-        enterPadMapping();
-    }
-    else
-    {
-        enterPadTrigger();
-    }
+    enterPadTrigger();
 }
 
 static void enterPadValue(uint8_t fieldIdx)
@@ -2742,10 +2706,6 @@ void uiUpdate()
 
         case UIState::PAD_SOUND:
             handlePadSound();
-            break;
-
-        case UIState::PAD_MAPPING:
-            handlePadSubList(MENU_LIST_PAD_MAPPING);
             break;
 
         case UIState::PAD_TRIGGER:

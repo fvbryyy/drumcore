@@ -18,10 +18,9 @@
 //       DELETE   -> KIT_SELECT (browser kit, lalu konfirmasi)
 //       SAVE     -> langsung KIT_ACTION (menyimpan kit AKTIF)
 //     PAD        -> browser PAD 01..12
-//       PAD xx   -> PAD_EDIT (SOUND / MAPPING / TRIGGER / BACK)
+//       PAD xx   -> PAD_EDIT (SOUND / TRIGGER / BACK)
 //         SOUND   -> daftar WAV kit aktif (scan folder samples;
 //                    pilih -> PAD_SOUND_SET assign by filename)
-//         MAPPING -> MIDI NOTE (edit numerik -> PAD_SET)
 //         TRIGGER -> THRESHOLD / RELEASE / PEAK TIME /
 //                    RELEASE STABLE / MASK (edit numerik -> PAD_SET)
 //
@@ -99,15 +98,14 @@ const char* menuKitCreateGetLabel(uint8_t index);
 // Index of the "BACK" entry in the kit create sub-menu.
 uint8_t menuKitCreateGetBackIndex();
 
-// Generic sub-lists (PAD MAPPING / PAD TRIGGER): keduanya list label
-// navigasi yang diakhiri BACK; id list menjaga kepemilikan data eksplisit
-// dan membiarkan ui.cpp memakai satu handler untuk tiap state.
+// Generic sub-list (PAD TRIGGER): list label navigasi yang diakhiri
+// BACK; id list menjaga kepemilikan data eksplisit dan membiarkan
+// ui.cpp memakai satu handler untuk state-nya.
 // G24: MENU_LIST_EXT_TRIGGER / MENU_LIST_EXT_HHP dihapus — External Trigger
 // dan Hi-Hat Pedal belum punya backend dan tidak boleh tampil.
 
-constexpr uint8_t MENU_LIST_PAD_MAPPING = 0;   // MIDI NOTE / BACK
-constexpr uint8_t MENU_LIST_PAD_TRIGGER = 1;   // THRESHOLD / RELEASE / PEAK TIME / RELEASE STABLE / MASK / BACK
-constexpr uint8_t MENU_LIST_COUNT       = 2;
+constexpr uint8_t MENU_LIST_PAD_TRIGGER = 0;   // THRESHOLD / RELEASE / PEAK TIME / RELEASE STABLE / MASK / BACK
+constexpr uint8_t MENU_LIST_COUNT       = 1;
 
 void menuSubListReset(uint8_t listId);
 

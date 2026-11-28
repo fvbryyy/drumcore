@@ -25,14 +25,13 @@ static constexpr uint8_t PAD_COUNT = 12;
 /*
  * PAD edit list — G9: semua entri fungsional. SOUND = daftar WAV kit aktif
  * (scan folder samples; pilih = PAD_SOUND_SET assign by filename),
- * MAPPING = MIDI NOTE, TRIGGER = lima field trigger yang terbukti efektif
+ * TRIGGER = lima field trigger yang terbukti efektif
  * runtime (G8). CHOKE / SENSITIVITY / CURVE / PAD TYPE tidak diekspos
  * (metadata-only, dan dilarang sebagai UI fungsional).
  */
 static const char* padEditLabels[] =
 {
     "SOUND",
-    "MAPPING",
     "TRIGGER",
     "BACK"
 };
@@ -79,17 +78,7 @@ static constexpr uint8_t KIT_CREATE_COUNT =
 static constexpr uint8_t KIT_CREATE_BACK_INDEX =
     KIT_CREATE_COUNT - 1;
 
-// Generic sub-lists (PAD MAPPING / PAD TRIGGER): list label navigasi yang diakhiri BACK.
-
-/*
- * MAPPING: hanya MIDI NOTE yang fungsional runtime (G8). SAMPLE diekspos
- * lewat SOUND (menu PAD_EDIT); FUNCTION tidak ada di backend.
- */
-static const char* padMappingLabels[] =
-{
-    "MIDI NOTE",
-    "BACK"
-};
+// Generic sub-list (PAD TRIGGER): list label navigasi yang diakhiri BACK.
 
 /*
  * TRIGGER: hanya field yang terbukti efektif runtime (G8). Release dibatasi
@@ -108,13 +97,11 @@ static const char* padTriggerLabels[] =
 
 static const char* const* subListLabels[MENU_LIST_COUNT] =
 {
-    padMappingLabels,
     padTriggerLabels
 };
 
 static const uint8_t subListCounts[MENU_LIST_COUNT] =
 {
-    sizeof(padMappingLabels) / sizeof(padMappingLabels[0]),
     sizeof(padTriggerLabels) / sizeof(padTriggerLabels[0])
 };
 

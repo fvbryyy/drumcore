@@ -189,17 +189,6 @@ namespace
             run.maskBaseMs = v;
         };
 
-        // midiNote
-        if (readU8(
-                obj["midiNote"],
-                (uint8_t)PAD_FIELD_MIN[FIELD_MIDI_NOTE],
-                (uint8_t)PAD_FIELD_MAX[FIELD_MIDI_NOTE],
-                u8))
-        {
-            cfg.midiNote = u8;
-            run.midiNote = u8;
-        }
-
         // threshold (batas otoritatif config.h — G8-A)
         if (readU16(
                 obj["threshold"],
@@ -632,9 +621,7 @@ bool kitLoaderLoad(
             const PadConfig &c = getPadConfig(i);
             Serial0.print("PAD[");
             Serial0.print(i);
-            Serial0.print("] note=");
-            Serial0.print(c.midiNote);
-            Serial0.print(" thr=");
+            Serial0.print("] thr=");
             Serial0.print(c.threshold);
             Serial0.print(" rthr=");
             Serial0.print(c.releaseThreshold);

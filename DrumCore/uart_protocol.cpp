@@ -36,7 +36,7 @@ namespace
     TaskHandle_t uartTaskHandle = nullptr;
     constexpr uint32_t UART_TASK_STACK = 8192;   // G19: dulu 4096, overflow terbukti
     constexpr uint32_t KIT_INFO_TASK_STACK = 6144;
-    constexpr uint8_t  UART_TASK_PRIORITY = 5;   // Core 1, di bawah midi(8)
+    constexpr uint8_t  UART_TASK_PRIORITY = 5;   // Core 1 (control plane)
 
     TaskHandle_t kitInfoTaskHandle = nullptr;
     volatile bool kitInfoRequestPending = false;
@@ -465,11 +465,6 @@ namespace
 
         switch (fieldId)
         {
-            case FIELD_MIDI_NOTE:
-                cfg.midiNote = (uint8_t)value;
-                run.midiNote = (uint8_t)value;
-                break;
-
             case FIELD_THRESHOLD:
                 cfg.threshold = value;
                 run.threshold = value;
@@ -535,7 +530,6 @@ namespace
     {
         switch (fieldId)
         {
-            case FIELD_MIDI_NOTE:       return cfg.midiNote;
             case FIELD_THRESHOLD:       return cfg.threshold;
             case FIELD_RELEASE_THRESH:  return cfg.releaseThreshold;
             case FIELD_PEAK_TIME:       return cfg.peakTime;

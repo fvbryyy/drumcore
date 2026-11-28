@@ -23,7 +23,7 @@ constexpr uint8_t VOICE_COUNT = 32;
 //
 // SD SPI:   MOSI=38  MISO=39  SCK=40  CS=41
 // I2S:      BCLK=42  LRCK=21  DOUT=2
-// USB MIDI: GPIO19 / GPIO20 (native USB, jangan dipakai)
+// USB:      GPIO19 / GPIO20 (native USB — bebas, MIDI sudah dihapus)
 // UART0:    GPIO43 (TX) / GPIO44 (RX) — Serial0 debug
 
 constexpr uint8_t SD_MOSI_PIN = 38;
@@ -47,26 +47,6 @@ constexpr uint8_t PAD_PINS[PAD_COUNT] =
     17, 8, 9,     // PAD04-06 : besar
     10, 11, 12,   // PAD07-09 : besar
     7, 15, 16     // PAD10-12 : kecil
-};
-
-// ======================================================
-// Default MIDI Note Mapping (GM)
-// ======================================================
-
-constexpr uint8_t PAD_MIDI_NOTES[PAD_COUNT] =
-{
-    36,  // PAD 0  Bass Drum (Kick)
-    38,  // PAD 1  Snare
-    40,  // PAD 2  Electric Snare / Rim
-    45,  // PAD 3  Low Tom
-    47,  // PAD 4  Mid-Low Tom
-    48,  // PAD 5  Mid Tom
-    50,  // PAD 6  High Tom
-    41,  // PAD 7  Low Floor Tom
-    43,  // PAD 8  High Floor Tom
-    49,  // PAD 9  Crash Cymbal
-    51,  // PAD 10 Ride Cymbal
-    56   // PAD 11 Cowbell
 };
 
 // ======================================================
@@ -200,24 +180,22 @@ constexpr uint32_t PAD_MASK_MS[PAD_COUNT] =
 // frame, bukan duplikasi batas). releaseStableTime (uint32) otoritatif
 // sampai 100000, tapi lewat UART hanya sampai 65535.
 
-constexpr uint8_t FIELD_MIDI_NOTE        = 0;
-constexpr uint8_t FIELD_THRESHOLD        = 1;
-constexpr uint8_t FIELD_RELEASE_THRESH   = 2;
-constexpr uint8_t FIELD_PEAK_TIME        = 3;
-constexpr uint8_t FIELD_RELEASE_STABLE   = 4;
-constexpr uint8_t FIELD_MASK_BASE_MS     = 5;
-constexpr uint8_t FIELD_SENSITIVITY      = 6;
-constexpr uint8_t FIELD_CURVE            = 7;
-constexpr uint8_t FIELD_PAD_TYPE         = 8;
-constexpr uint8_t FIELD_SAMPLE_ID        = 9;
-constexpr uint8_t FIELD_CHOKE_GROUP      = 10;
-constexpr uint8_t FIELD_COUNT            = 11;
+constexpr uint8_t FIELD_THRESHOLD        = 0;
+constexpr uint8_t FIELD_RELEASE_THRESH   = 1;
+constexpr uint8_t FIELD_PEAK_TIME        = 2;
+constexpr uint8_t FIELD_RELEASE_STABLE   = 3;
+constexpr uint8_t FIELD_MASK_BASE_MS     = 4;
+constexpr uint8_t FIELD_SENSITIVITY      = 5;
+constexpr uint8_t FIELD_CURVE            = 6;
+constexpr uint8_t FIELD_PAD_TYPE         = 7;
+constexpr uint8_t FIELD_SAMPLE_ID        = 8;
+constexpr uint8_t FIELD_CHOKE_GROUP      = 9;
+constexpr uint8_t FIELD_COUNT            = 10;
 
 // Batas bawah — dipertahankan dari filosofi validasi lama
 // (nilai di bawah ini = invalid, dibiarkan memakai nilai lama).
 constexpr uint32_t PAD_FIELD_MIN[FIELD_COUNT] =
 {
-    0,      // FIELD_MIDI_NOTE
     10,     // FIELD_THRESHOLD
     50,     // FIELD_RELEASE_THRESH
     200,    // FIELD_PEAK_TIME
@@ -235,7 +213,6 @@ constexpr uint32_t PAD_FIELD_MIN[FIELD_COUNT] =
 // 0..PAD_COUNT-1, hanya slot kit yang valid).
 constexpr uint32_t PAD_FIELD_MAX[FIELD_COUNT] =
 {
-    127,                 // FIELD_MIDI_NOTE
     4095,                // FIELD_THRESHOLD
     4095,                // FIELD_RELEASE_THRESH
     10000,               // FIELD_PEAK_TIME
@@ -257,7 +234,7 @@ constexpr uint32_t PAD_FIELD_MAX[FIELD_COUNT] =
 //
 // Pin bebas (tidak dipakai peripheral lain):
 //   SD=38,39,40,41  I2S=42,21,2  PAD=4..12,15,16,17
-//   EXT=13  HIHAT=14  USB MIDI=19,20  UART0=43,44
+//   EXT=13  HIHAT=14  USB=19,20  UART0=43,44
 //   -> UART1 pakai GPIO1 (TX) / GPIO3 (RX).
 
 constexpr uint8_t UART1_TX_PIN = 1;

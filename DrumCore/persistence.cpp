@@ -24,24 +24,23 @@ namespace
 
     // Per-kit blob magic + header
     constexpr uint8_t  KIT_BLOB_MAGIC   = 0xD3;
-    constexpr uint8_t  KIT_BLOB_SCHEMA  = 1;
+    constexpr uint8_t  KIT_BLOB_SCHEMA  = 2;   // v2: tanpa midiNote (19 byte/pad)
     constexpr uint8_t  KIT_BLOB_HEADER  = 3;   // magic + schema + padCount
-    constexpr uint8_t  KIT_PAD_BYTES    = 20;
+    constexpr uint8_t  KIT_PAD_BYTES    = 19;
     constexpr uint8_t  KIT_BLOB_BYTES   = KIT_BLOB_HEADER +
                                           (PAD_COUNT * KIT_PAD_BYTES);
 
     // Per-pad field offsets (explicit, no padding)
-    constexpr uint8_t OFF_MIDI_NOTE         = 0;
-    constexpr uint8_t OFF_THRESHOLD         = 1;
-    constexpr uint8_t OFF_RELEASE_THRESHOLD = 3;
-    constexpr uint8_t OFF_PEAK_TIME         = 5;
-    constexpr uint8_t OFF_RELEASE_STABLE    = 7;
-    constexpr uint8_t OFF_MASK_BASE_MS      = 11;
-    constexpr uint8_t OFF_SENSITIVITY       = 15;
-    constexpr uint8_t OFF_CURVE             = 16;
-    constexpr uint8_t OFF_PAD_TYPE          = 17;
-    constexpr uint8_t OFF_SAMPLE_ID         = 18;
-    constexpr uint8_t OFF_CHOKE_GROUP       = 19;
+    constexpr uint8_t OFF_THRESHOLD         = 0;
+    constexpr uint8_t OFF_RELEASE_THRESHOLD = 2;
+    constexpr uint8_t OFF_PEAK_TIME         = 4;
+    constexpr uint8_t OFF_RELEASE_STABLE    = 6;
+    constexpr uint8_t OFF_MASK_BASE_MS      = 10;
+    constexpr uint8_t OFF_SENSITIVITY       = 14;
+    constexpr uint8_t OFF_CURVE             = 15;
+    constexpr uint8_t OFF_PAD_TYPE          = 16;
+    constexpr uint8_t OFF_SAMPLE_ID         = 17;
+    constexpr uint8_t OFF_CHOKE_GROUP       = 18;
 
     Preferences prefs;
 
@@ -82,8 +81,6 @@ namespace
 
     void encodePad(const PadConfig &c, uint8_t *blob)
     {
-        blob[OFF_MIDI_NOTE]         = c.midiNote;
-
         putU16(&blob[OFF_THRESHOLD],         c.threshold);
         putU16(&blob[OFF_RELEASE_THRESHOLD], c.releaseThreshold);
         putU16(&blob[OFF_PEAK_TIME],         c.peakTime);
@@ -113,13 +110,6 @@ namespace
         uint16_t pt = getU16(&blob[OFF_PEAK_TIME]);
         uint32_t rst = getU32(&blob[OFF_RELEASE_STABLE]);
         uint32_t mask = getU32(&blob[OFF_MASK_BASE_MS]);
-
-        // midiNote
-        if (blob[OFF_MIDI_NOTE] >= PAD_FIELD_MIN[FIELD_MIDI_NOTE] &&
-            blob[OFF_MIDI_NOTE] <= PAD_FIELD_MAX[FIELD_MIDI_NOTE])
-        {
-            c.midiNote = blob[OFF_MIDI_NOTE];
-        }
 
         // threshold (G8-A: efektif sampai 4095)
         if (t >= PAD_FIELD_MIN[FIELD_THRESHOLD] &&

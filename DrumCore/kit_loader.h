@@ -13,7 +13,7 @@
 //
 // PENTING:
 //   - Dipanggil SEKALI saat boot, SEBELUM task real-time
-//     (TriggerTask/AudioTask/MidiTask) dimulai.
+//     (TriggerTask/AudioTask) dimulai.
 //   - TIDAK ada parsing JSON, malloc/free, atau baca SD di
 //     hit/audio real-time path.
 //   - Selalu fallback aman ke default config.h bila kit tidak

@@ -146,11 +146,10 @@ namespace
     // Baseline trigger stabil (default padInit): threshold=300,
     // releaseThreshold=250, peakTime=1200, releaseStableTime=3000,
     // sensitivity=100, curve=0, padType=GENERIC, chokeGroup=0.
-    // Sample & note & mask dari tabel config.h.
+    // Sample & mask dari tabel config.h.
     void defaultPadSource(uint8_t padIndex, KitPadSource &s)
     {
         s.cfg.pin                = PAD_PINS[padIndex];
-        s.cfg.midiNote           = PAD_MIDI_NOTES[padIndex];
         s.cfg.threshold          = 300;
         s.cfg.releaseThreshold   = 250;
         s.cfg.peakTime           = 1200;
@@ -229,15 +228,6 @@ namespace
 
         // Batas memakai PAD_FIELD_MIN/MAX (config.h — sumber kebenaran
         // G8-A), sama dgn UART & kit_loader.
-        if (resultU8(
-                obj["midiNote"],
-                (uint8_t)PAD_FIELD_MIN[FIELD_MIDI_NOTE],
-                (uint8_t)PAD_FIELD_MAX[FIELD_MIDI_NOTE],
-                u8))
-        {
-            s.cfg.midiNote = u8;
-        }
-
         if (resultU16(
                 obj["threshold"],
                 (uint16_t)PAD_FIELD_MIN[FIELD_THRESHOLD],
@@ -433,7 +423,6 @@ namespace
             JsonObject p = padsArr.add<JsonObject>();
 
             p["sample"]            = src[i].sample;
-            p["midiNote"]          = src[i].cfg.midiNote;
             p["threshold"]         = src[i].cfg.threshold;
             p["releaseThreshold"]  = src[i].cfg.releaseThreshold;
             p["peakTime"]          = src[i].cfg.peakTime;
