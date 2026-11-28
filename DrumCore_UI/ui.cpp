@@ -8,12 +8,12 @@
 #include <cstdio>
 #include <cstring>
 
-// Batas atas index kit; mencerminkan ESP32 UART_MAX_KIT (4 = kit 0..4).
+// Batas atas index kit; mencerminkan ESP32 UART_MAX_KIT (9 = kit 0..9).
 // Didefinisikan lokal karena UART_MAX_KIT ada di DrumCore config.h yang tak
 // tersedia di build Wemos/ESP8266. Penomoran slot konsisten dengan backend:
-// internal 0 = factory kit (protected, "KIT 01"), internal 1..4 = slot user
-// writable ("KIT 02".."KIT 05").
-static constexpr uint8_t UI_MAX_KIT      = 4;
+// internal 0 = factory kit (protected, "KIT 01"), internal 1..9 = slot user
+// writable ("KIT 02".."KIT 10").
+static constexpr uint8_t UI_MAX_KIT      = 9;
 static constexpr uint8_t UI_FACTORY_KIT  = 0;
 static constexpr uint8_t UI_MIN_WRITABLE = 1;
 
