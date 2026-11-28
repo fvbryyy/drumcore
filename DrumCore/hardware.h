@@ -14,7 +14,6 @@ void hardwareInit();
 // ADC Cache + Round-Robin Scanner
 // ======================================================
 
-void adcCacheScan();
 uint16_t readPadADC(uint8_t padIndex);
 
 // ======================================================

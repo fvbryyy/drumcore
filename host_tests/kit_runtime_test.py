@@ -63,7 +63,6 @@ FIXTURE = os.path.join(
 
 # Baseline defaultPadSource() (config.h) — refraksi semantic firmware.
 BASELINE = {
-    "midiNote": 36,
     "threshold": 300,
     "releaseThreshold": 250,
     "peakTime": 1200,
@@ -505,11 +504,11 @@ def test_create_copy_independent():
 
         # Independence: ubah kit baru, kit AKTIF (Acoustic) tak berubah.
         new_pads = load_kit(sd, dirn)
-        new_pads[0]["midiNote"] = 99
+        new_pads[0]["threshold"] = 999
         write_kit(sd, dirn, 4, "COPYAC", new_pads)
         ac2 = sd.read_json("/kits/Acoustic/kit.json")
         _check("perubahan kit baru tidak menyentuh kit asal",
-               ac2["pads"][0]["midiNote"] == pads_src[0]["midiNote"])
+               ac2["pads"][0]["threshold"] == pads_src[0]["threshold"])
         _check("nama asal utuh", ac2["name"] == "Acoustic")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -2990,7 +2989,7 @@ def test_g21_source_verification():
            "psramSlotForPad" in audio_src and
            audio_src.count("VOICE_COUNT = ") == 0 and
            "audioSetHitAccept(bool accept)" in audio_src)
-    _check("G21.9 AudioTask/TriggerTask/MidiTask/UartTask utuh",
+    _check("G21.9 AudioTask/TriggerTask/UartTask utuh",
            "audioTaskStart()" in audio_src and
            "UART_TASK_STACK = 8192" in uart_src and
            "UART1_BAUD = 921600" in cfg_src)
@@ -6367,8 +6366,10 @@ def test_g25_source_verification():
     _check("G25.8 debug: permintaan Terbesar dicetak (bukan total)",
            "largest request=" in psram_src)
     _check("G25.8 debug tetap ter-kompilasi-out saat flag off",
-           "constexpr bool DEBUG_PSRAM_LAYOUT = true;" in psram_src and
-           "constexpr bool DEBUG_PSRAM_HEAP = true;" in psram_src)
+           re.search(r'DEBUG_PSRAM_LAYOUT\s*=\s*false', cfg) is not None and
+           re.search(r'DEBUG_PSRAM_HEAP\s*=\s*false', cfg) is not None and
+           "constexpr bool DEBUG_PSRAM_LAYOUT" not in psram_src and
+           "constexpr bool DEBUG_PSRAM_HEAP" not in psram_src)
     _check("G25.8 instrumentasi tetap handful (bukan per-frame)",
            psram_src.count("printHeap(") <= 8,
            str(psram_src.count("printHeap(")))
@@ -6452,7 +6453,7 @@ G24_UI_FILES = ("menu.h", "menu.cpp", "ui.h", "ui.cpp",
 
 # Menu yang WAJIB ada di navigasi user (semua punya backend nyata).
 G24_REQUIRED_KIT = ("LOAD", "CREATE", "RENAME", "DELETE", "SAVE")
-G24_REQUIRED_PAD = ("SOUND", "MAPPING", "TRIGGER")
+G24_REQUIRED_PAD = ("SOUND", "TRIGGER")
 
 # Item yang tidak boleh muncul di user navigation.
 G24_BANNED_LABELS = (
@@ -6614,21 +6615,21 @@ def test_g24_kit_create_methods():
 # ===============================================================
 
 def test_g24_pad_menu():
-    """G24.4 PAD: SOUND / MAPPING / TRIGGER."""
-    print("G24.4 PAD menu SOUND/MAPPING/TRIGGER")
+    """G24.4 PAD: SOUND / TRIGGER."""
+    print("G24.4 PAD menu SOUND/TRIGGER")
     menu_cpp = _g24_read("DrumCore_UI", "menu.cpp")
 
     labels = _g24_label_block(menu_cpp, "padEditLabels")
     _check("G24.4 padEditLabels ditemukan", len(labels) > 0)
-    _check("G24.4 PAD memuat SOUND/MAPPING/TRIGGER",
+    _check("G24.4 PAD memuat SOUND/TRIGGER",
            all(p in labels for p in G24_REQUIRED_PAD), str(labels))
-    _check("G24.4 urutan PAD = SOUND, MAPPING, TRIGGER, BACK",
-           labels == ["SOUND", "MAPPING", "TRIGGER", "BACK"], str(labels))
+    _check("G24.4 urutan PAD = SOUND, TRIGGER, BACK",
+           labels == ["SOUND", "TRIGGER", "BACK"], str(labels))
 
-    # MAPPING hanya MIDI NOTE yang punya backend (CMD_PAD_GET/SET).
+    # MAPPING sudah dihapus (Patch B): grup padMappingLabels tidak ada.
     mapping = _g24_label_block(menu_cpp, "padMappingLabels")
-    _check("G24.4 MAPPING hanya MIDI NOTE + BACK",
-           mapping == ["MIDI NOTE", "BACK"], str(mapping))
+    _check("G24.4 MAPPING sudah dihapus (padMappingLabels tidak ada)",
+           mapping == [], str(mapping))
 
     # TRIGGER hanya field runtime-effective di PadConfig.
     trig = _g24_label_block(menu_cpp, "padTriggerLabels")
@@ -6681,15 +6682,15 @@ def test_g24_banned_labels_absent():
         _check("G24.5 simbol %s hilang" % sym,
                sym not in menu_h and sym not in menu_cpp)
 
-    # List id EXTERNAL harus hilang, MENU_LIST_COUNT = 2.
+    # List id EXTERNAL harus hilang, MENU_LIST_COUNT = 1.
     # Catatan penghapusan di komentar TIDAK dihitung sebagai simbol aktif.
     menu_h_code = _strip_comments(menu_h)
     _check("G24.5 MENU_LIST_EXT_TRIGGER dihapus",
            "MENU_LIST_EXT_TRIGGER" not in menu_h_code)
     _check("G24.5 MENU_LIST_EXT_HHP dihapus",
            "MENU_LIST_EXT_HHP" not in menu_h_code)
-    _check("G24.5 MENU_LIST_COUNT = 2 (MAPPING + TRIGGER)",
-           "MENU_LIST_COUNT       = 2" in menu_h)
+    _check("G24.5 MENU_LIST_COUNT = 1 (TRIGGER)",
+           "MENU_LIST_COUNT       = 1" in menu_h)
 
 
 # ===============================================================
@@ -6766,7 +6767,6 @@ def test_g24_back_navigation():
     for arr, back in (("kitSubLabels", "BACK"),
                       ("kitCreateLabels", "BACK"),
                       ("padEditLabels", "BACK"),
-                      ("padMappingLabels", "BACK"),
                       ("padTriggerLabels", "BACK")):
         labels = _g24_label_block(menu_cpp, arr)
         _check("G24.7 %s berakhir dengan %s" % (arr, back),
@@ -7010,7 +7010,7 @@ def test_g24_audit_classification():
                label in _g24_label_block(menu_cpp, "kitSubLabels"))
 
     # Kelas A: menu PAD <-> command backend.
-    pad_actions = {"SOUND": "CMD_PAD_SOUND", "MAPPING": "CMD_PAD_GET",
+    pad_actions = {"SOUND": "CMD_PAD_SOUND",
                    "TRIGGER": "CMD_PAD_SET"}
     for label, cmd in pad_actions.items():
         _check("G24.11 '%s' punya backend %s" % (label, cmd),
@@ -7029,8 +7029,8 @@ def test_g24_audit_classification():
     top = _g24_label_block(menu_cpp, "topLabels")
     _check("G24.11 tidak menambah entri top-level baru",
            top == ["KIT", "PAD"], str(top))
-    _check("G24.11 jumlah list id sub-menu tetap 2",
-           "MENU_LIST_COUNT       = 2" in
+    _check("G24.11 jumlah list id sub-menu tetap 1",
+           "MENU_LIST_COUNT       = 1" in
            _g24_read("DrumCore_UI", "menu.h"))
     _check("G24.11 G24 tidak menambah command UART baru",
            len(re.findall(r'constexpr uint8_t CMD_', proto)) == 20,
@@ -7566,13 +7566,13 @@ def test_g24_14_pad_unchanged():
     top = _g24_label_block(s["menu"], "topLabels")
     _check("G24.14.14 top-level tetap KIT + PAD", top == ["KIT", "PAD"],
            str(top))
-    _check("G24.14.14 jumlah sub-list tetap 2", "MENU_LIST_COUNT       = 2" in menu_h)
-    _check("G24.14.14 MAPPING ada di sub-list PAD",
-           "MENU_LIST_PAD_MAPPING" in menu_h)
+    _check("G24.14.14 jumlah sub-list tetap 1", "MENU_LIST_COUNT       = 1" in menu_h)
+    _check("G24.14.14 MAPPING sudah dihapus dari sub-list PAD",
+           "MENU_LIST_PAD_MAPPING" not in menu_h)
     _check("G24.14.14 TRIGGER ada di sub-list PAD",
            "MENU_LIST_PAD_TRIGGER" in menu_h)
     for st in ("UIState::PAD:", "UIState::PAD_SOUND:",
-               "UIState::PAD_MAPPING:", "UIState::PAD_TRIGGER:",
+               "UIState::PAD_TRIGGER:",
                "UIState::PAD_VALUE:"):
         _check("G24.14.14 %s tetap di-dispatch" % st,
                "case " + st in s["ui"])
@@ -7917,7 +7917,7 @@ def test_g24_15_11_protocol_untouched():
         _check("G24.15.11 %s tidak berubah" % label,
                re.search(fixed, s["up_h"]) is not None)
     _check("G24.15.11 baud tidak berubah",
-           re.search(r'SERIAL_BAUD\s*=\s*115200', s["cfg"]) is not None)
+           re.search(r'UART1_BAUD\s*=\s*921600', s["cfg"]) is not None)
     # Panjang frame tetap 8: SOF,LEN,CMD,A0,A1,A2,SEQ,CRC.
     _check("G24.15.11 CRC/SEQ handling tidak berubah",
            "UART_FRAME_LEN" in s["up_cpp"])
@@ -8159,29 +8159,24 @@ def test_gadc_gpio_displayed():
 
 
 def test_gadc_struct_fields():
-    """G-ADC: PadCalData punya field baseline, peak, crosstalk."""
+    """G-ADC: PadCalData hanya memuat field hidup.
+
+    Field cadangan baseline/peak/crosstalk (idle*, peakMax,
+    peakLast, xtalkMax) tidak pernah ditulis/dibaca selain
+    zero-init & akumulasi mati — dibuang di Paket 3 (perapian).
+    """
     print("G-ADC: PadCalData fields")
     s = _adc_src()
 
-    # Baseline fields
-    _check("G-ADC PadCalData.idleMin ada",
-           "idleMin" in s["h"])
-    _check("G-ADC PadCalData.idleMax ada",
-           "idleMax" in s["h"])
-    _check("G-ADC PadCalData.idleSum ada (untuk avg)",
-           "idleSum" in s["h"])
-    _check("G-ADC PadCalData.idleCount ada (untuk avg)",
-           "idleCount" in s["h"])
+    # Field hidup yang memang dipakai capture.
+    _check("G-ADC PadCalData.lastEventUs ada",
+           "lastEventUs" in s["h"])
 
-    # Peak fields (auto-capture: peakMax + peakLast)
-    _check("G-ADC PadCalData.peakMax ada",
-           "peakMax" in s["h"])
-    _check("G-ADC PadCalData.peakLast ada",
-           "peakLast" in s["h"])
-
-    # Crosstalk field
-    _check("G-ADC PadCalData.xtalkMax ada",
-           "xtalkMax" in s["h"])
+    # Field cadangan mati sudah dibuang.
+    for dead in ("idleMin", "idleMax", "idleSum", "idleCount",
+                 "peakMax", "peakLast", "xtalkMax"):
+        _check("G-ADC PadCalData.%s sudah dibuang" % dead,
+               dead not in s["h"])
 
 
 def test_gadc_modes():

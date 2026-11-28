@@ -51,24 +51,10 @@ bool persistenceLoadGlobal(
     uint8_t &volume
 );
 
-// Baca override per-kit untuk kitIndex dan apply ke
-// PadConfig (config layer + runtime copy).
-// Kalau blob tidak ada/rusak -> tidak apply apa-apa.
-// Return true jika berhasil apply.
-bool persistenceLoadKit(
-    uint8_t kitIndex
-);
-
 // Simpan global (activeKit, volume). Return true sukses.
 bool persistenceSaveGlobal(
     uint8_t activeKit,
     uint8_t volume
-);
-
-// Simpan override per-kit dari PadConfig saat ini.
-// Return true sukses.
-bool persistenceSaveKit(
-    uint8_t kitIndex
 );
 
 // Hapus override per-kit untuk kitIndex dari NVS.
@@ -78,14 +64,6 @@ bool persistenceSaveKit(
 // override tetap dianggap sukses.
 bool persistenceClearKit(
     uint8_t kitIndex
-);
-
-// Simpan global + semua override kit (0..ktCount-1).
-// Return true jika semua sukses.
-bool persistenceSaveAll(
-    uint8_t activeKit,
-    uint8_t volume,
-    uint8_t kitCount
 );
 
 // ------------------------------------------------------------

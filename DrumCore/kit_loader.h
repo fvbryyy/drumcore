@@ -74,17 +74,6 @@ void kitLoaderBuildPath(
     size_t len
 );
 
-// Bangun direktori kit dari index: hasil resolve (name-based /
-// legacy kitNN) + trailing slash. Side-effect free.
-// Contoh: kitIndex 1 untuk "ROCK LIVE" -> "/kits/ROCK LIVE/".
-// Dipakai membentuk prefix path sample: <kitDir> + "samples/" +
-// "<namaFile.wav>"
-void kitLoaderBuildKitDir(
-    uint8_t kitIndex,
-    char *out,
-    size_t len
-);
-
 // Arahkan ulang prefix sample aktif (kitSampleDir + resolvedBuf)
 // setelah folder kit AKTIF dipindah ke nama baru (RENAME / CREATE
 // overwrite). Tidak menyentuh PadConfig/PSRAM — hanya memastikan
@@ -124,12 +113,6 @@ bool kitLoaderGetName(
 uint32_t kitLoaderGetKitId(
     uint8_t kitIndex
 );
-
-// Resolved sampleId per pad untuk kit aktif: dari field "sampleId"
-// kit.json (applyPadConfig), atau default = padIndex bila kit lama /
-// field tidak ada. Dipakai DrumCore.ino membangun sampleIds[] untuk
-// psramLoadKit().
-uint8_t kitLoaderResolvedSampleId(uint8_t padIndex);
 
 // Nama file (basename) sample aktif per pad untuk kit yang dimuat,
 // dari kitLoaderResolvedSamplePath. Out null-terminated, dipotong

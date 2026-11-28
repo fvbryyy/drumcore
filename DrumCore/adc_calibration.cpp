@@ -140,9 +140,6 @@ namespace
             {
                 const uint16_t peak = g_hitPeak[i];
 
-                if (peak > g_calData[i].peakMax)
-                    g_calData[i].peakMax = peak;
-                g_calData[i].peakLast   = peak;
                 g_calData[i].lastEventUs = nowUs;
 
                 // Cetak satu baris & tutup capture

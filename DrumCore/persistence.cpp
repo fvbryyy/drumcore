@@ -76,26 +76,6 @@ namespace
     }
 
     // --------------------------------------------------
-    // Encode: PadConfig -> blob (per pad)
-    // --------------------------------------------------
-
-    void encodePad(const PadConfig &c, uint8_t *blob)
-    {
-        putU16(&blob[OFF_THRESHOLD],         c.threshold);
-        putU16(&blob[OFF_RELEASE_THRESHOLD], c.releaseThreshold);
-        putU16(&blob[OFF_PEAK_TIME],         c.peakTime);
-
-        putU32(&blob[OFF_RELEASE_STABLE],    c.releaseStableTime);
-        putU32(&blob[OFF_MASK_BASE_MS],      c.maskBaseMs);
-
-        blob[OFF_SENSITIVITY]  = c.sensitivity;
-        blob[OFF_CURVE]        = c.curve;
-        blob[OFF_PAD_TYPE]     = c.padType;
-        blob[OFF_SAMPLE_ID]    = c.sampleId;
-        blob[OFF_CHOKE_GROUP]  = c.chokeGroup;
-    }
-
-    // --------------------------------------------------
     // Decode + validasi blob -> PadConfig: nilai invalid =
     // keep default yang sudah ada. Batas validasi memakai
     // PAD_FIELD_MIN/MAX (config.h — sumber kebenaran G8-A),
@@ -262,53 +242,6 @@ bool persistenceLoadGlobal(
 }
 
 // ======================================================
-// Public: Load Kit (apply overrides ke PadConfig)
-// ======================================================
-
-bool persistenceLoadKit(uint8_t kitIndex)
-{
-    char key[7];
-    kitKey(key, kitIndex);
-
-    uint8_t blob[KIT_BLOB_BYTES];
-    size_t len = prefs.getBytes(key, blob, sizeof(blob));
-
-    if (len != sizeof(blob))
-    {
-        Serial0.print("=== NVS kit[");
-        Serial0.print(kitIndex);
-        Serial0.println("]: no valid override (skip) ===");
-        return false;
-    }
-
-    if (blob[0] != KIT_BLOB_MAGIC ||
-        blob[1] != KIT_BLOB_SCHEMA ||
-        blob[2] != PAD_COUNT)
-    {
-        Serial0.print("=== NVS kit[");
-        Serial0.print(kitIndex);
-        Serial0.println("]: corrupt, ignore ===");
-        return false;
-    }
-
-    // Apply ke config layer + runtime copy (sinkron dgn kit_loader:
-    // padInit sudah jalan lebih dulu).
-    for (uint8_t i = 0; i < PAD_COUNT; i++)
-    {
-        const uint8_t *p = &blob[KIT_BLOB_HEADER + i * KIT_PAD_BYTES];
-
-        decodePad(p, getPadConfigMutable(i));
-        decodePad(p, pads[i].config);
-    }
-
-    Serial0.print("=== NVS kit[");
-    Serial0.print(kitIndex);
-    Serial0.println("]: overrides applied ===");
-
-    return true;
-}
-
-// ======================================================
 // Public: Save Global
 // ======================================================
 
@@ -330,38 +263,6 @@ bool persistenceSaveGlobal(
 }
 
 // ======================================================
-// Public: Save Kit (dari PadConfig saat ini)
-// ======================================================
-
-bool persistenceSaveKit(uint8_t kitIndex)
-{
-    uint8_t blob[KIT_BLOB_BYTES];
-
-    blob[0] = KIT_BLOB_MAGIC;
-    blob[1] = KIT_BLOB_SCHEMA;
-    blob[2] = PAD_COUNT;
-
-    for (uint8_t i = 0; i < PAD_COUNT; i++)
-    {
-        uint8_t *p = &blob[KIT_BLOB_HEADER + i * KIT_PAD_BYTES];
-        encodePad(getPadConfig(i), p);
-    }
-
-    char key[7];
-    kitKey(key, kitIndex);
-
-    size_t written = prefs.putBytes(key, blob, sizeof(blob));
-
-    Serial0.print("=== NVS save kit[");
-    Serial0.print(kitIndex);
-    Serial0.print("]: ");
-    Serial0.print(written);
-    Serial0.println(" bytes ===");
-
-    return (written == sizeof(blob));
-}
-
-// ======================================================
 // Public: Clear Kit Override
 // ======================================================
 
@@ -377,27 +278,6 @@ bool persistenceClearKit(uint8_t kitIndex)
     Serial0.println(removed ? "]: removed ===" : "]: not present ===");
 
     return removed;
-}
-
-// ======================================================
-// Public: Save All
-// ======================================================
-
-bool persistenceSaveAll(
-    uint8_t activeKit,
-    uint8_t volume,
-    uint8_t kitCount
-)
-{
-    bool all = persistenceSaveGlobal(activeKit, volume);
-
-    for (uint8_t k = 0; k < kitCount; k++)
-    {
-        all = persistenceSaveKit(k) && all;
-    }
-
-    Serial0.println("=== NVS save all DONE ===");
-    return all;
 }
 
 // ======================================================

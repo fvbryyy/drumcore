@@ -8,7 +8,6 @@
 // ======================================================
 
 void sdInit();
-void sdTask();
 
 // Status SD
 bool sdIsReady();

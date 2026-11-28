@@ -41,8 +41,6 @@ bool audioHitRingEmpty();
 
 uint32_t audioActiveVoiceMaxRemainingUs();
 
-int audioTaskCore();
-
 void audioTrigger(
     uint8_t padIndex,
     uint8_t velocity

@@ -146,8 +146,6 @@ namespace
     // alokasi blok PCM, saat gagal, dan saat PSRAM STATUS diminta —
     // tidak per audio frame, hanya handful per KIT LOAD.
 
-    constexpr bool DEBUG_PSRAM_HEAP = true;
-
     void printHeap(const char *tag, size_t requested = 0)
     {
         if constexpr (!DEBUG_PSRAM_HEAP)
@@ -305,10 +303,6 @@ namespace
     // Semua di control plane, handful baris per KIT LOAD, tidak
     // pernah per audio frame.
     //
-    // clang-format off
-    constexpr bool DEBUG_PSRAM_LAYOUT = true;
-    // clang-format on
-
     // Hasil satu permintaan blok PCM.
     void printAllocStep(
         uint8_t order,
@@ -695,7 +689,6 @@ namespace
     // Benchmark timing loading WAV (Pass 1 / Pass 3 / total).
     // DEBUG_SD_LOAD=false mematikan seluruh log timing (dan kode
     // penghitungannya) bila Serial0 jadi bottleneck.
-    constexpr bool DEBUG_SD_LOAD = true;
 
     // Read buffer TUNGGAL (reusable, internal RAM -> DMA-friendly untuk
     // driver SDSPI; menghindari bounce lambat saat target langsung ke

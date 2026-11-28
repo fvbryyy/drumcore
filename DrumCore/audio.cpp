@@ -2156,11 +2156,6 @@ uint32_t audioActiveVoiceMaxRemainingUs()
     return maxUs;
 }
 
-int audioTaskCore()
-{
-    return audioTaskRunCore;
-}
-
 void audioTrigger(
     uint8_t padIndex,
     uint8_t velocity

@@ -125,12 +125,6 @@ void displayInit()
     displayCreateCustomChars();
 }
 
-void displayClear()
-{
-    lcd.clear();
-    memset(lineBuffer, 0, sizeof(lineBuffer));
-}
-
 void displayPrintLine(
     uint8_t row,
     const char* text)
@@ -240,43 +234,6 @@ void displayPrintCentered(
     displayPrintLine(row, out);
 }
 
-void displayPrintRight(
-    uint8_t row,
-    const char* text)
-{
-    if (row >= LCD_ROWS) return;
-
-    uint8_t len = strlen(text);
-    if (len >= LCD_COLS)
-    {
-        displayPrintLine(row, text);
-        return;
-    }
-
-    char out[LCD_COLS + 1];
-    uint8_t col = LCD_COLS - len;
-
-    for (uint8_t i = 0; i < LCD_COLS; i++)
-    {
-        uint8_t textSlot = (i >= col && (i - col) < len)
-            ? i - col
-            : 0xFF;
-
-        if (textSlot != 0xFF)
-        {
-            out[i] = text[textSlot];
-        }
-        else
-        {
-            out[i] = ' ';
-        }
-    }
-    out[LCD_COLS] = '\0';
-
-    // Tulis full-width agar tak ada karakter basi tertinggal di baris.
-    displayPrintLine(row, out);
-}
-
 void displayDrawProgress(
     uint8_t row,
     uint8_t col,
@@ -321,36 +278,4 @@ void displayDrawProgress(
     {
         lineBuffer[row][col + cells] = '\0';
     }
-}
-
-void displayDrawDot(
-    uint8_t row,
-    uint8_t col)
-{
-    if (row >= LCD_ROWS) return;
-    if (col >= LCD_COLS) return;
-
-    lcd.setCursor(col, row);
-    lcd.write(DISPLAY_DOT_GLYPH);
-    lineBuffer[row][col] = (char)DISPLAY_DOT_GLYPH;
-}
-
-void displayDrawRule(
-    uint8_t row,
-    uint8_t col)
-{
-    if (row >= LCD_ROWS) return;
-    if (col >= LCD_COLS) return;
-
-    lcd.setCursor(col, row);
-    lcd.write(DISPLAY_RULE_GLYPH);
-    lineBuffer[row][col] = (char)DISPLAY_RULE_GLYPH;
-}
-
-void displayShow(
-    const char* line1,
-    const char* line2)
-{
-    displayPrintLine(0, line1);
-    displayPrintLine(1, line2);
 }

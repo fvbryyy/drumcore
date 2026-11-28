@@ -50,15 +50,11 @@ void menuNavPad(int8_t delta);
 
 uint8_t menuGetPadIndex();
 
-uint8_t menuGetPadCount();
-
 // PAD edit list (per-pad parameter groups)
 
 void menuNavPadEdit(int8_t delta);
 
 uint8_t menuGetPadEditIndex();
-
-uint8_t menuGetPadEditCount();
 
 const char* menuGetPadEditLabel(uint8_t index);
 
@@ -112,8 +108,6 @@ void menuSubListReset(uint8_t listId);
 void menuSubListNavigate(uint8_t listId, int8_t delta);
 
 uint8_t menuSubListGetIndex(uint8_t listId);
-
-uint8_t menuSubListGetCount(uint8_t listId);
 
 const char* menuSubListGetLabel(uint8_t listId, uint8_t index);
 

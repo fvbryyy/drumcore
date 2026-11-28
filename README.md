@@ -54,6 +54,9 @@ deferred features, and important constraints.
 
 ## Current Phase
 
-ADC hardware calibration for 12-pad prototype. Physical wiring not
-yet confirmed — pad-to-GPIO mapping requires hardware verification.
-See `DOCUMENTATION.md §7` for calibration tool usage.
+Wiring terkonfirmasi dan terpasang (pad 7/8/9 aktif di meja,
+sisanya menyusul). Program maksimalisasi berjalan di branch
+`maksimalisasi`: perapian kode, debug tuning terukur, dan
+penyambungan fitur dorman (sensitivity/curve/choke). Tuning
+threshold & crosstalk berbasis data debug — lihat
+`DOCUMENTATION.md §7` untuk alat kalibrasinya.

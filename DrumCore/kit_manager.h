@@ -10,7 +10,7 @@
 //
 // Manajemen kit SAFE dan inkremental di layer kontrol:
 //   - CREATE EMPTY : kit baru berisi baseline trigger stabil di
-//                    slot 1..4. Folder mengikuti NAMA
+//                    slot 1..9. Folder mengikuti NAMA
 //                    ("/kits/<sanitized name>/"), bukan index.
 //   - CREATE COPY  : snapshot kit AKTIF (config efektif RAM +
 //                    sampel) ke slot tujuan, lalu bersihkan
@@ -49,7 +49,7 @@ enum class KitOpResult : uint8_t
     BUSY           = 4,   // SD / JSON / NVS / switch gagal
     PROTECTED      = 5,   // slot factory (0) dilindungi
     COLLISION      = 6,   // folder nama tujuan sudah dipakai kit lain
-    NO_SPACE       = 7    // G24.15: semua slot user (1..4) sudah terisi
+    NO_SPACE       = 7    // G24.15: semua slot user (1..9) sudah terisi
 };
 
 // ======================================================
@@ -90,14 +90,14 @@ KitOpResult kitManagerCreateCopyNamed(const char *name);
 //   - samples/ dibuat tapi TIDAK ada file disalin (bukan clone kit00).
 //   - TIDAK otomatis jadi kit aktif.
 
-// Buat kit baru berisi baseline factory default di slot (1..4).
+// Buat kit baru berisi baseline factory default di slot (1..9).
 // Menyapu override NVS lama slot tsb supaya kit baru berdiri di
 // JSON murni. Folder = "/kits/<nama>".
 // (isi & mapping lihat komentar KIT RUNTIME di atas).
 KitOpResult kitManagerCreateEmpty(uint8_t slot);
 
 // Buat kit baru = snapshot kit AKTIF (config efektif RAM + mapping
-// sample by filename + sampel) ke slot (1..4). Kit hasil INDEPENDEN
+// sample by filename + sampel) ke slot (1..9). Kit hasil INDEPENDEN
 // (file disalin, mapping nama file tetap). Menyapu override NVS
 // lama slot tujuan. Folder = "/kits/<nama>".
 KitOpResult kitManagerCreateCopy(uint8_t slot);
@@ -110,14 +110,11 @@ KitOpResult kitManagerCreateCopy(uint8_t slot);
 // tujuan sudah dipakai kit lain.
 KitOpResult kitManagerRename(uint8_t slot, const char *name);
 
-// Hapus kit di slot (1..4): seluruh pohon (samples/*, samples/,
+// Hapus kit di slot (1..9): seluruh pohon (samples/*, samples/,
 // kit.json, folder) + override NVS. Slot 0 -> PROTECTED. Bila slot
 // adalah kit aktif, RAM dipindah dulu ke kit00 (jalur LOAD aman)
 // lalu NVS active diarahkan ke 0. Tidak menyisakan orphan.
 KitOpResult kitManagerDelete(uint8_t slot);
-
-// Load kit slot lewat jalur kit-switch aman (performKitSwitch).
-KitOpResult kitManagerLoad(uint8_t slot);
 
 // KIT SAVE (satu-satunya jalan tulis config efektif ke SD):
 // serialisasi konfigurasi EFEKTIF RAM (PadConfig + mapping sample

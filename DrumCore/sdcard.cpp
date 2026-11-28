@@ -199,17 +199,3 @@ bool sdIsReady()
 {
     return sdReady;
 }
-
-// ======================================================
-// SD Task
-// ======================================================
-
-void sdTask()
-{
-    // --------------------------------------------------
-    // Belum digunakan.
-    //
-    // Jangan operasi SD terus-menerus di sini; nantinya
-    // audio engine yang meminta data dari SD.
-    // --------------------------------------------------
-}

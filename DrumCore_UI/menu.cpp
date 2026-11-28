@@ -145,15 +145,6 @@ uint8_t menuSubListGetIndex(uint8_t listId)
     return 0;
 }
 
-uint8_t menuSubListGetCount(uint8_t listId)
-{
-    if (listId < MENU_LIST_COUNT)
-    {
-        return subListCounts[listId];
-    }
-    return 0;
-}
-
 const char* menuSubListGetLabel(uint8_t listId, uint8_t index)
 {
     if (listId < MENU_LIST_COUNT && index < subListCounts[listId])
@@ -246,11 +237,6 @@ uint8_t menuGetPadIndex()
     return padIndex;
 }
 
-uint8_t menuGetPadCount()
-{
-    return PAD_COUNT;
-}
-
 // PAD edit list
 
 void menuNavPadEdit(int8_t delta)
@@ -270,11 +256,6 @@ void menuNavPadEdit(int8_t delta)
 uint8_t menuGetPadEditIndex()
 {
     return padEditIndex;
-}
-
-uint8_t menuGetPadEditCount()
-{
-    return PAD_EDIT_COUNT;
 }
 
 const char* menuGetPadEditLabel(uint8_t index)

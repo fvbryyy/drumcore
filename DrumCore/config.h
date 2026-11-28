@@ -9,8 +9,6 @@
 
 constexpr char FW_VERSION[] = "0.4.0";
 
-constexpr uint32_t SERIAL_BAUD = 115200;
-
 // ======================================================
 // Audio Engine
 // ======================================================
@@ -108,7 +106,6 @@ constexpr uint8_t PSRAM_EXTRA_SLOT_COUNT = 4;             // slot runtime
 constexpr size_t PSRAM_MAX_SAMPLES =
     PSRAM_KIT_SLOT_COUNT + PSRAM_EXTRA_SLOT_COUNT;        // 16
 constexpr size_t PSRAM_MAX_SAMPLE_SIZE = 4 * 1024 * 1024; // 4MB max per sample
-constexpr size_t PSRAM_KIT_SLOTS = 2;  // 2 kit di-cache
 
 // Sentinel "tidak ada slot" untuk mapping pad -> slot (pad di-UNASSIGN
 // = senyap). startVoice() menolaknya lewat bound check sehingga pad
@@ -247,11 +244,11 @@ constexpr uint8_t UART_MAX_KIT = 9;   // kit 0..9 (10 kits)
 // Kit Management (TASK 3 — control plane)
 // ======================================================
 //
-// 5 slot kit (0..4). Kit 0 = factory default, dilindungi dari DELETE
+// 10 slot kit (0..9). Kit 0 = factory default, dilindungi dari DELETE
 // (juga tujuan fallback saat active kit di-delete). CREATE hanya
-// boleh menulis slot 1..4.
+// boleh menulis slot 1..9.
 
-constexpr uint8_t KIT_COUNT         = UART_MAX_KIT + 1; // 5
+constexpr uint8_t KIT_COUNT         = UART_MAX_KIT + 1; // 10
 constexpr uint8_t KIT_FACTORY_INDEX = 0;                // protected
 constexpr uint8_t KIT_NAME_MAX      = 28;               // panjang nama maks
 constexpr uint8_t KIT_NAME_STORAGE  = 32;               // buffer NUL-terminated
@@ -282,6 +279,14 @@ constexpr bool DEBUG_TRIGGER = false;
 // OFF — release tidak spam Serial saat drum dimainkan.
 // Nyalakan ke `true` hanya saat development/debug build.
 constexpr bool DEBUG_UART    = false;
+
+// Debug muat kit: log heap/layout PSRAM (psram_loader), timing
+// SD load, dan dump load kit_loader. Default OFF — dulu flag
+// lokal hardcoded `true` di psram_loader.cpp, sekarang switch
+// pusat di config.h.
+constexpr bool DEBUG_PSRAM_HEAP   = false;
+constexpr bool DEBUG_PSRAM_LAYOUT = false;
+constexpr bool DEBUG_SD_LOAD      = false;
 // Mode instrumentasi ADC Calibration/Debug — non-intrusif.
 // Set 1 untuk mengaktifkan auto-capture tool, 0 untuk compile-out total.
 #define DEBUG_ADC_CALIBRATION 1

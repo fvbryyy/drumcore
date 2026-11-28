@@ -115,11 +115,6 @@ constexpr uint8_t KIT_NAME_MAX = 28;
 // memanggil pada event diskrit.
 void uartKitInfoRequest(uint8_t kitIndex);
 
-// true bila ada request CMD_KIT_INFO yang masih in-flight (header/chunk belum
-// lengkap atau belum di-consume). Dipakai UI agar tak mengirim request baru
-// tiap frame saat satu request masih berlangsung (G13: guard anti-livelock).
-bool uartKitInfoPending();
-
 // true selama ada AKTIVITAS KIT_INFO apa pun: menunggu header (pending), chunk
 // sedang dirakit (ok=true setelah header), ATAU paket utuh menunggu dikonsumsi
 // (ready). G14: kitInfoPending menjadi false segera setelah header diterima
@@ -127,9 +122,6 @@ bool uartKitInfoPending();
 // hanya-pending bisa membiarkan request baru lewat lalu menghancurkan rakitan
 // chunk yang berjalan. Sesi dianggap sibuk sampai di-consume / timeout.
 bool uartKitInfoBusy();
-
-// true jika satu paket kit-info utuh sudah tiba dan belum dikonsumsi.
-bool uartKitInfoAvailable();
 
 // Ambil (consume) satu paket kit-info: mengisi `kitIndex` (index yang diminta),
 // `kitId`, dan `name` (null-terminated, maks 28, disanitasi aman untuk LCD).

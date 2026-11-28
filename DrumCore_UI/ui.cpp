@@ -2733,10 +2733,3 @@ void uiUpdate()
         (void)uartPollPing();
     }
 }
-
-// ----- CURRENT UI STATE -----
-
-UIState uiGetCurrentState()
-{
-    return uiState;
-}

@@ -404,18 +404,24 @@ namespace
     {
         (void)fallbackPaths;   // deprecated (mapping by filename)
 
-        Serial0.println("--- KIT SAMPLE RESOLVE ---");
-        Serial0.print("sample dir: ");
-        Serial0.println(kitSampleDir);
+        if constexpr (DEBUG_SD_LOAD)
+        {
+            Serial0.println("--- KIT SAMPLE RESOLVE ---");
+            Serial0.print("sample dir: ");
+            Serial0.println(kitSampleDir);
+        }
 
         for (uint8_t i = 0; i < count; i++)
         {
             if (padsArr.isNull() || !padsArr[i].is<JsonObject>())
             {
                 setUnassigned(i);
-                Serial0.print("PAD[");
-                Serial0.print(i);
-                Serial0.println("] sample: unassigned (no object)");
+                if constexpr (DEBUG_SD_LOAD)
+                {
+                    Serial0.print("PAD[");
+                    Serial0.print(i);
+                    Serial0.println("] sample: unassigned (no object)");
+                }
                 continue;
             }
 
@@ -425,11 +431,14 @@ namespace
             if (!name || !isValidSampleName(name))
             {
                 setUnassigned(i);
-                Serial0.print("PAD[");
-                Serial0.print(i);
-                Serial0.print("] sample: ");
-                Serial0.print(name ? name : "(none)");
-                Serial0.println(" INVALID -> unassigned (senyap)");
+                if constexpr (DEBUG_SD_LOAD)
+                {
+                    Serial0.print("PAD[");
+                    Serial0.print(i);
+                    Serial0.print("] sample: ");
+                    Serial0.print(name ? name : "(none)");
+                    Serial0.println(" INVALID -> unassigned (senyap)");
+                }
                 continue;
             }
 
@@ -447,19 +456,25 @@ namespace
             {
                 resolvedPaths[i] = resolvedBuf[i];
 
-                Serial0.print("PAD[");
-                Serial0.print(i);
-                Serial0.print("] sample: ");
-                Serial0.println(resolvedBuf[i]);
+                if constexpr (DEBUG_SD_LOAD)
+                {
+                    Serial0.print("PAD[");
+                    Serial0.print(i);
+                    Serial0.print("] sample: ");
+                    Serial0.println(resolvedBuf[i]);
+                }
             }
             else
             {
                 setUnassigned(i);
-                Serial0.print("PAD[");
-                Serial0.print(i);
-                Serial0.print("] sample NOT FOUND (");
-                Serial0.print(name);
-                Serial0.println(") -> unassigned (senyap)");
+                if constexpr (DEBUG_SD_LOAD)
+                {
+                    Serial0.print("PAD[");
+                    Serial0.print(i);
+                    Serial0.print("] sample NOT FOUND (");
+                    Serial0.print(name);
+                    Serial0.println(") -> unassigned (senyap)");
+                }
             }
         }
     }
@@ -477,7 +492,10 @@ bool kitLoaderLoad(
 {
     (void)fallbackSamplePaths;   // deprecated: mapping by filename
 
-    Serial0.println("=== KIT LOADER ===");
+    if constexpr (DEBUG_SD_LOAD)
+    {
+        Serial0.println("=== KIT LOADER ===");
+    }
 
     kitId = 0xFFFFFFFF;
     kitIdValid = false;
@@ -599,10 +617,13 @@ bool kitLoaderLoad(
 
     kitNameValid = true;
 
-    Serial0.print("Kit id=");
-    Serial0.print(kitId);
-    Serial0.print(" name=");
-    Serial0.println(kitName);
+    if constexpr (DEBUG_SD_LOAD)
+    {
+        Serial0.print("Kit id=");
+        Serial0.print(kitId);
+        Serial0.print(" name=");
+        Serial0.println(kitName);
+    }
 
     const JsonArray padsArr = doc["pads"];
 
@@ -610,7 +631,10 @@ bool kitLoaderLoad(
     resolveSamples(padsArr, fallbackSamplePaths, count);
 
     // ----- Terapkan PadConfig (opsional per-field) -----
-    Serial0.println("--- KIT PADCONFIG APPLY ---");
+    if constexpr (DEBUG_SD_LOAD)
+    {
+        Serial0.println("--- KIT PADCONFIG APPLY ---");
+    }
 
     for (uint8_t i = 0; i < count; i++)
     {
@@ -618,31 +642,40 @@ bool kitLoaderLoad(
         {
             applyPadConfig(i, padsArr[i].as<JsonObject>());
 
-            const PadConfig &c = getPadConfig(i);
-            Serial0.print("PAD[");
-            Serial0.print(i);
-            Serial0.print("] thr=");
-            Serial0.print(c.threshold);
-            Serial0.print(" rthr=");
-            Serial0.print(c.releaseThreshold);
-            Serial0.print(" pt=");
-            Serial0.print(c.peakTime);
-            Serial0.print(" rst=");
-            Serial0.print(c.releaseStableTime);
-            Serial0.print(" mask=");
-            Serial0.print(c.maskBaseMs);
-            Serial0.print(" padType=");
-            Serial0.println(c.padType);
+            if constexpr (DEBUG_SD_LOAD)
+            {
+                const PadConfig &c = getPadConfig(i);
+                Serial0.print("PAD[");
+                Serial0.print(i);
+                Serial0.print("] thr=");
+                Serial0.print(c.threshold);
+                Serial0.print(" rthr=");
+                Serial0.print(c.releaseThreshold);
+                Serial0.print(" pt=");
+                Serial0.print(c.peakTime);
+                Serial0.print(" rst=");
+                Serial0.print(c.releaseStableTime);
+                Serial0.print(" mask=");
+                Serial0.print(c.maskBaseMs);
+                Serial0.print(" padType=");
+                Serial0.println(c.padType);
+            }
         }
         else
         {
-            Serial0.print("PAD[");
-            Serial0.print(i);
-            Serial0.println("] no override (keep default)");
+            if constexpr (DEBUG_SD_LOAD)
+            {
+                Serial0.print("PAD[");
+                Serial0.print(i);
+                Serial0.println("] no override (keep default)");
+            }
         }
     }
 
-    Serial0.println("=== KIT LOADED ===");
+    if constexpr (DEBUG_SD_LOAD)
+    {
+        Serial0.println("=== KIT LOADED ===");
+    }
     return true;
 }
 
@@ -854,25 +887,6 @@ void kitLoaderSetResolvedSamplePath(
         absPath
     );
     resolvedPaths[padIndex] = resolvedBuf[padIndex];
-}
-
-// ======================================================
-// Public: Resolved Sample ID
-// ======================================================
-//
-// sampleId per pad dari kit yang sedang aktif. Ditulis oleh
-// applyPadConfig() dari field "sampleId" saat kitLoaderLoad().
-// Default (kit lama / field tak ada) = padIndex, sehingga
-// mapping identitas (pad x -> slot x) tetap berlaku.
-
-uint8_t kitLoaderResolvedSampleId(uint8_t padIndex)
-{
-    if (padIndex >= PAD_COUNT)
-    {
-        return padIndex;
-    }
-
-    return getPadConfig(padIndex).sampleId;
 }
 
 // ======================================================
@@ -1121,26 +1135,6 @@ void kitLoaderBuildPath(
         "%s/samples/",
         dir
     );
-}
-
-// ======================================================
-// Public: Build Kit Directory Path
-// ======================================================
-
-void kitLoaderBuildKitDir(
-    uint8_t kitIndex,
-    char *out,
-    size_t len
-)
-{
-    char dir[KIT_DIR_LEN];
-
-    if (!kitLoaderResolveKitDir(kitIndex, dir, sizeof(dir)))
-    {
-        snprintf(dir, sizeof(dir), "/kits/kit%02u", (unsigned)kitIndex);
-    }
-
-    snprintf(out, len, "%s/", dir);
 }
 
 // ======================================================

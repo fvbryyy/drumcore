@@ -58,6 +58,4 @@ void uiInit();
 
 void uiUpdate();
 
-UIState uiGetCurrentState();
-
 #endif

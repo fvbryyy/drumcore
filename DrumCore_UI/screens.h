@@ -105,12 +105,12 @@ void screenShowActionResult(
 void screenShowPadSelect(
     uint8_t padIndex);
 
-// Pad parameter list: "PAD 01 / > MAPPING"
+// Pad parameter list: "PAD 01 / > TRIGGER"
 void screenShowPadEdit(
     uint8_t padIndex,
     uint8_t editIndex);
 
-// Sub-list pad (param MAPPING / TRIGGER): "PAD 01 / > <item>"
+// Sub-list pad (param TRIGGER): "PAD 01 / > <item>"
 void screenShowPadSubList(
     uint8_t padIndex,
     uint8_t listId,

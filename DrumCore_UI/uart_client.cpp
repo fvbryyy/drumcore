@@ -971,11 +971,6 @@ void uartKitInfoRequest(uint8_t kitIndex)
     }
 }
 
-bool uartKitInfoPending()
-{
-    return kitInfoPending;
-}
-
 // G14: sesi KIT_INFO sibuk = header belum (pending) ATAU asembel chunk masih
 // jalan (ok) ATAU paket utuh menunggu dikonsumsi (ready). Guard ini menutup
 // celah "header sudah tiba tapi chunk terpecah drain": dulu request baru bisa
@@ -983,11 +978,6 @@ bool uartKitInfoPending()
 bool uartKitInfoBusy()
 {
     return kitInfoPending || kitInfoOk || kitInfoReady;
-}
-
-bool uartKitInfoAvailable()
-{
-    return kitInfoReady && kitInfoOk;
 }
 
 bool uartKitInfoGet(

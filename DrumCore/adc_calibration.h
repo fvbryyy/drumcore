@@ -49,20 +49,6 @@
 
 struct PadCalData
 {
-    // Baseline (idle noise) — dicadangkan untuk mode baseline
-    uint16_t idleMin;
-    uint16_t idleMax;
-    uint32_t idleSum;
-    uint32_t idleCount;
-
-    // Hit peak accumulation
-    uint16_t peakMax;     // largest peak ever seen on this pad
-    uint16_t peakLast;    // peak of most recent hit
-
-    // Crosstalk: max leak received from other pads' hits
-    // (dicadangkan untuk mode crosstalk)
-    uint16_t xtalkMax;
-
     // Timing
     uint32_t lastEventUs; // micros() of last hit (cooldown)
 };

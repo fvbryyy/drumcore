@@ -1149,28 +1149,6 @@ KitOpResult kitManagerDelete(uint8_t slot)
     return KitOpResult::OK;
 }
 
-KitOpResult kitManagerLoad(uint8_t slot)
-{
-    if (slot >= KIT_COUNT)
-    {
-        return KitOpResult::INVALID_INDEX;
-    }
-
-    uint8_t st = uartPerformKitSwitch(slot);
-
-    if (st == STATUS_OK)
-    {
-        return KitOpResult::OK;
-    }
-
-    if (st == STATUS_BUSY)
-    {
-        return KitOpResult::BUSY;
-    }
-
-    return KitOpResult::INVALID_INDEX;
-}
-
 KitOpResult kitManagerSaveActive()
 {
     // Kit SAVE: serialisasi konfigurasi EFEKTIF RAM kit AKTIF ke
